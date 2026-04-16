@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wendsche Kitzrettung &#8211; Einsatzverwaltung</title>
+<style>
+:root {
+  --gruen-dunkel: #1e4008;
+  --gruen-mitte: #2d5a0f;
+  --gruen-hell: #4a8016;
+  --gruen-akzent: #7ab32a;
+  --gruen-blass: #edf5df;
+  --gruen-rand: #b8d98a;
+  --amber: #d4820a;
+  --amber-hell: #f5a623;
+  --rot: #c0392b;
+  --grau-dunkel: #3a3a38;
+  --grau-mitte: #777774;
+  --grau-hell: #c8c6c0;
+  --grau-blass: #f2f0ea;
+  --weiss: #ffffff;
+  --text: #252523;
+  --text-leicht: #5a5a57;
+  --radius: 12px;
+  --radius-klein: 8px;
+  --schatten: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #e8ede0;
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* HEADER */
+header {
+  background: var(--gruen-dunkel);
+  color: white;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 3px 14px rgba(0,0,0,0.35);
+  min-height: 64px;
+}
+
+.logo-img {
+  height: 48px;
+  width: 48px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: white;
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+.header-texte { flex: 1; min-width: 0; }
+.header-texte h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-texte small { font-size: 11px; color: var(--gruen-rand); display: block; }
+
+/* NAV */
+nav {
+  background: var(--gruen-mitte);
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 3px solid var(--gruen-akzent);
+  scrollbar-width: none;
+  position: relative;
+  z-index: 800;
+}
+nav::-webkit-scrollbar { display: none; }
+
+nav button {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.75);
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -3px;
+  transition: all 0.18s;
+  font-family: inherit;
+}
+nav button:hover { color: white; background: rgba(255,255,255,0.1); }
+nav button.aktiv { color: white; border-bottom-color: var(--amber-hell); background: rgba(255,255,255,0.12); }
+
+/* MAIN */
+main { max-width: 960px; margin: 0 auto; padding: 18px 14px 50px; }
+.seite { display: none; }
+.seite.aktiv { display: block; }
+
+/* KARTEN */
+.karte {
+  background: var(--weiss);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--schatten);
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+.karte h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gruen-dunkel);
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--gruen-blass);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* FORMULAR */
+.form-raster {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.form-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+@media (max-width: 640px) {
+  .form-raster, .form-3 { grid-template-columns: 1fr; }
+  .form-voll { grid-column: 1; }
+}
+
+.form-voll { grid-column: 1 / -1; }
+
+.feld-gruppe { display: flex; flex-direction: column; gap: 4px; }
+
+.feld-gruppe label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gruen-dunkel);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.feld-gruppe input,
+.feld-gruppe select,
+.feld-gruppe textarea {
+  padding: 11px 13px;
+  border: 2px solid var(--grau-hell);
+  border-radius: var(--radius-klein);
+  font-size: 15px;
+  background: #f8f9f5;
+  color: var(--text);
+  transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+  width: 100%;
+  font-family: inherit;
+}
+
+.feld-gruppe input:focus,
+.feld-gruppe select:focus,
+.feld-gruppe textarea:focus {
+  outline: none;
+  border-color: var(--gruen-akzent);
+  box-shadow: 0 0 0 3px rgba(74,128,22,0.15);
+  background: white;
+}
+
+.feld-gruppe input::placeholder { color: #aaa; }
+
+/* AUTOCOMPLETE */
+.autocomplete-wrapper { position: relative; }
+.autocomplete-liste {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 2px solid var(--gruen-akzent);
+  border-top: none;
+  border-radius: 0 0 var(--radius-klein) var(--radius-klein);
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 400;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+  display: none;
+}
+.autocomplete-liste.offen { display: block; }
+.autocomplete-eintrag {
+  padding: 10px 13px;
+  cursor: pointer;
+  font-size: 14px;
+  border-bottom: 1px solid var(--grau-blass);
+  color: var(--text);
+}
+.autocomplete-eintrag:hover { background: var(--gruen-blass); color: var(--gruen-dunkel); font-weight: 600; }
+
+/* BUTTONS */
+.btn {
+  padding: 11px 20px;
+  border: none;
+  border-radius: var(--radius-klein);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: inherit;
+  letter-spacing: 0.01em;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primaer { background: var(--gruen-hell); color: white; }
+.btn-primaer:hover { background: var(--gruen-dunkel); }
+.btn-amber { background: var(--amber); color: white; }
+.btn-amber:hover { background: #a8620a; }
+.btn-rot { background: var(--rot); color: white; }
+.btn-rot:hover { background: #962d22; }
+.btn-grau { background: var(--grau-blass); color: var(--grau-dunkel); border: 1.5px solid var(--grau-hell); }
+.btn-grau:hover { background: var(--grau-hell); }
+.btn-klein { padding: 6px 12px; font-size: 12px; }
+.btn-reihe { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+/* RADIO-TOGGLE */
+.toggle-gruppe { display: flex; gap: 8px; }
+.toggle-option {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 10px;
+  border: 2px solid var(--grau-hell);
+  border-radius: var(--radius-klein);
+  background: #f8f9f5;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-leicht);
+  transition: all 0.18s;
+  user-select: none;
+}
+.toggle-option input[type=radio] { display: none; }
+.toggle-option.aktiv-ja { border-color: var(--gruen-akzent); background: var(--gruen-blass); color: var(--gruen-dunkel); }
+.toggle-option.aktiv-nein { border-color: var(--grau-mitte); background: var(--grau-blass); color: var(--grau-dunkel); }
+.toggle-option.aktiv-vm { border-color: var(--gruen-akzent); background: var(--gruen-blass); color: var(--gruen-dunkel); }
+.toggle-option.aktiv-kein { border-color: var(--amber); background: #fff8ee; color: var(--amber); }
+
+/* TABELLE */
+.tabellen-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: var(--gruen-dunkel); color: white; padding: 10px 11px; text-align: left; font-weight: 700; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+td { padding: 9px 11px; border-bottom: 1px solid var(--grau-blass); vertical-align: middle; }
+tr:nth-child(even) td { background: #f8faf4; }
+tr:hover td { background: var(--gruen-blass); }
+
+/* BADGE */
+.badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.badge-gruen { background: var(--gruen-blass); color: var(--gruen-dunkel); border: 1px solid var(--gruen-rand); }
+.badge-amber { background: #fff3dc; color: var(--amber); border: 1px solid #f5c87a; }
+.badge-vm { background: #e8f0ff; color: #2a4db5; border: 1px solid #a8bef5; }
+
+/* PASSWORT */
+.pw-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(20,45,5,0.93);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  -webkit-overflow-scrolling: touch;
+  overflow-y: auto;
+}
+.pw-box {
+  background: white;
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+.pw-box h2 { color: var(--gruen-dunkel); margin-bottom: 6px; font-size: 18px; }
+.pw-box p { color: var(--text-leicht); font-size: 13px; margin-bottom: 18px; }
+.pw-box input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--grau-hell);
+  border-radius: var(--radius-klein);
+  font-size: 16px;
+  text-align: center;
+  letter-spacing: 0.12em;
+  margin-bottom: 14px;
+  font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  color: var(--text);
+  background: white;
+}
+.pw-box input:focus { outline: none; border-color: var(--gruen-akzent); }
+.pw-fehler { color: var(--rot); font-size: 13px; margin-top: 8px; display: none; font-weight: 600; }
+
+/* STATS */
+.stats-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.stat-karte {
+  background: var(--gruen-blass);
+  border-radius: var(--radius-klein);
+  padding: 14px 12px;
+  text-align: center;
+  border: 1px solid var(--gruen-rand);
+}
+.stat-karte .zahl { font-size: 26px; font-weight: 800; color: var(--gruen-dunkel); line-height: 1; }
+.stat-karte .bezeichnung { font-size: 11px; color: var(--gruen-hell); margin-top: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* MELDUNGEN */
+.meldung { padding: 11px 15px; border-radius: var(--radius-klein); font-size: 14px; margin-bottom: 12px; display: none; font-weight: 600; }
+.meldung.erfolg { background: var(--gruen-blass); color: var(--gruen-dunkel); border: 1.5px solid var(--gruen-rand); }
+.meldung.fehler { background: #fceaea; color: var(--rot); border: 1.5px solid #f0b0b0; }
+
+/* FILTER */
+.filter-reihe { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+.filter-reihe input,
+.filter-reihe select {
+  padding: 9px 12px;
+  border: 2px solid var(--grau-hell);
+  border-radius: var(--radius-klein);
+  font-size: 13px;
+  background: white;
+  font-family: inherit;
+  color: var(--text);
+}
+.filter-reihe input:focus, .filter-reihe select:focus { outline: none; border-color: var(--gruen-akzent); }
+
+/* INNER TABS */
+.inner-tabs { display: flex; gap: 4px; margin-bottom: 16px; background: var(--grau-blass); border-radius: var(--radius-klein); padding: 4px; }
+.inner-tab {
+  flex: 1;
+  padding: 9px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-leicht);
+  transition: all 0.18s;
+  font-family: inherit;
+}
+.inner-tab.aktiv { background: white; color: var(--gruen-dunkel); box-shadow: 0 1px 5px rgba(0,0,0,0.12); }
+
+/* EINSTELLUNGEN */
+.einstellung-gruppe {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--grau-blass);
+  flex-wrap: wrap;
+}
+.einstellung-gruppe:last-child { border-bottom: none; }
+.einstellung-label { flex: 1; min-width: 180px; }
+.einstellung-label strong { display: block; font-size: 14px; font-weight: 700; }
+.einstellung-label span { font-size: 12px; color: var(--text-leicht); }
+.einstellung-gruppe input {
+  padding: 9px 12px;
+  border: 2px solid var(--grau-hell);
+  border-radius: var(--radius-klein);
+  font-size: 14px;
+  width: 170px;
+  font-family: inherit;
+}
+.einstellung-gruppe input:focus { outline: none; border-color: var(--gruen-akzent); }
+
+/* RECHNUNG */
+.rechnung-preview {
+  background: white;
+  border: 1px solid var(--grau-hell);
+  border-radius: var(--radius);
+  padding: 28px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.rechnung-kopf { display: flex; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.rechnung-logo-bereich { display: flex; align-items: center; gap: 10px; }
+.rechnung-logo { width: 56px; height: 56px; object-fit: contain; }
+.rechnung-von { color: var(--text-leicht); font-size: 12px; }
+.rechnung-datum { text-align: right; font-size: 13px; }
+.rechnung-tabelle th { background: var(--gruen-dunkel); font-size: 11px; }
+.rechnung-tabelle .gesamt td { font-weight: 800; background: var(--gruen-blass) !important; }
+.rechnung-preishinweis { font-size: 12px; color: var(--text-leicht); margin-top: 16px; padding: 10px; background: var(--grau-blass); border-radius: var(--radius-klein); }
+
+@media print {
+  header, nav, .btn-reihe, .filter-reihe, .inner-tabs, .karte:not(.drucken), .rechnung-steuerung { display: none !important; }
+  main { padding: 0; }
+  .rechnung-preview { box-shadow: none; border: none; padding: 0; }
+  body { background: white; }
+}
+
+/* iOS Safari Fixes */
+@supports (-webkit-touch-callout: none) {
+  .feld-gruppe input, .feld-gruppe select, .feld-gruppe textarea,
+  .filter-reihe input, .filter-reihe select { font-size: 16px; }
+  .pw-box input { font-size: 16px; }
+  .btn { -webkit-tap-highlight-color: transparent; }
+  select { -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23777' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <img class="logo-img" src="data:image/png;base64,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" alt="Wendsche Kitzrettung Logo">
+  <div class="header-texte">
+    <h1>Wendsche Kitzrettung</h1>
+    <small>MTB Wendener Land e.V. &#8211; Einsatzverwaltung</small>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <button class="aktiv" id="nav-erfassung" onclick="zeigSeite('erfassung', this)">&#128203; Einsatzerfassung</button>
+  <button id="nav-mitglieder" onclick="zeigSeite('mitglieder', this)">&#128101; Mitglieder</button>
+  <button id="nav-auswertung" onclick="zeigSeite('auswertung', this)">&#128202; Auswertung</button>
+  <button id="nav-rechnung" onclick="zeigSeite('rechnung', this)">&#129534; Rechnung</button>
+  <button id="nav-einstellungen" onclick="zeigSeite('einstellungen', this)">&#9881; Einstellungen</button>
+</nav>
+
+<!-- PW OVERLAYS -->
+<div class="pw-overlay" id="pw-erfassung">
+  <div class="pw-box">
+    <div style="font-size:42px;margin-bottom:10px;display:flex;justify-content:center;gap:4px;align-items:flex-end">
+      <span title="Hase">&#128007;</span><span title="Rehkitz" style="font-size:36px">&#129420;</span>
+    </div>
+    <h2>Einsatzerfassung</h2>
+    <p>Passwort zum Entsperren eingeben</p>
+    <input type="password" id="pw-eingabe-erfassung" placeholder="Passwort" onkeydown="if(event.key==='Enter')pruefePW('erfassung')">
+    <button class="btn btn-primaer" style="width:100%" onclick="pruefePW('erfassung')">&#128275; Entsperren</button>
+    <div class="pw-fehler" id="pw-fehler-erfassung">Falsches Passwort!</div>
+  </div>
+</div>
+
+<div class="pw-overlay" id="pw-auswertung" style="display:none">
+  <div class="pw-box">
+    <div style="font-size:42px;margin-bottom:10px;display:flex;justify-content:center;gap:4px;align-items:flex-end">
+      <span title="Hase">&#128007;</span><span title="Rehkitz" style="font-size:36px">&#129420;</span>
+    </div>
+    <h2>Auswertung &amp; Rechnung</h2>
+    <p>Passwort zum Entsperren eingeben</p>
+    <input type="password" id="pw-eingabe-auswertung" placeholder="Passwort" onkeydown="if(event.key==='Enter')pruefePW('auswertung')">
+    <button class="btn btn-primaer" style="width:100%" onclick="pruefePW('auswertung')">&#128275; Entsperren</button>
+    <div class="pw-fehler" id="pw-fehler-auswertung">Falsches Passwort!</div>
+  </div>
+</div>
+
+<div class="pw-overlay" id="pw-einstellungen" style="display:none">
+  <div class="pw-box">
+    <div style="font-size:42px;margin-bottom:10px;display:flex;justify-content:center;gap:4px;align-items:flex-end">
+      <span title="Hase">&#128007;</span><span title="Rehkitz" style="font-size:36px">&#129420;</span>
+    </div>
+    <h2>Einstellungen</h2>
+    <p>Nur fuer Administratoren</p>
+    <input type="password" id="pw-eingabe-einstellungen" placeholder="Passwort" onkeydown="if(event.key==='Enter')pruefePW('einstellungen')">
+    <button class="btn btn-primaer" style="width:100%" onclick="pruefePW('einstellungen')">&#128275; Entsperren</button>
+    <div class="pw-fehler" id="pw-fehler-einstellungen">Falsches Passwort!</div>
+  </div>
+</div>
+
+<main>
+
+<!-- ===== EINSATZERFASSUNG ===== -->
+<div class="seite aktiv" id="seite-erfassung">
+  <div class="karte">
+    <h2>&#128203; Neuen Einsatz erfassen</h2>
+    <div id="meldung-erfassung" class="meldung"></div>
+    <div class="form-raster">
+
+      <div class="feld-gruppe">
+        <label>Datum *</label>
+        <input type="date" id="f-datum">
+      </div>
+
+      <div class="feld-gruppe">
+        <label>Revier / Einsatzort *</label>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="f-revier" placeholder="z.B. Gerlingen Sommer" autocomplete="off"
+            oninput="acTippen('revier')" onfocus="acTippen('revier')" onblur="setTimeout(()=>acSchliessen('revier'),200)">
+          <div class="autocomplete-liste" id="ac-revier"></div>
+        </div>
+      </div>
+
+      <div class="feld-gruppe">
+        <label>Auftraggeber *</label>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="f-auftraggeber" placeholder="Name Landwirt / Jagdpaechter" autocomplete="off"
+            oninput="acTippen('auftraggeber')" onfocus="acTippen('auftraggeber')" onblur="setTimeout(()=>acSchliessen('auftraggeber'),200)">
+          <div class="autocomplete-liste" id="ac-auftraggeber"></div>
+        </div>
+      </div>
+
+      <div class="feld-gruppe">
+        <label>Pilot *</label>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="f-pilot" placeholder="Name des Piloten" autocomplete="off"
+            oninput="acTippen('pilot')" onfocus="acTippen('pilot')" onblur="setTimeout(()=>acSchliessen('pilot'),200)">
+          <div class="autocomplete-liste" id="ac-pilot"></div>
+        </div>
+      </div>
+
+      <div class="feld-gruppe">
+        <label>Helfer 1</label>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="f-helfer1" placeholder="Name Helfer 1" autocomplete="off"
+            oninput="acTippen('helfer1')" onfocus="acTippen('helfer1')" onblur="setTimeout(()=>acSchliessen('helfer1'),200)">
+          <div class="autocomplete-liste" id="ac-helfer1"></div>
+        </div>
+      </div>
+
+      <div class="feld-gruppe">
+        <label>Helfer 2</label>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="f-helfer2" placeholder="Name Helfer 2" autocomplete="off"
+            oninput="acTippen('helfer2')" onfocus="acTippen('helfer2')" onblur="setTimeout(()=>acSchliessen('helfer2'),200)">
+          <div class="autocomplete-liste" id="ac-helfer2"></div>
+        </div>
+      </div>
+
+      <div class="feld-gruppe">
+        <label>Helfer 3</label>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="f-helfer3" placeholder="Name Helfer 3" autocomplete="off"
+            oninput="acTippen('helfer3')" onfocus="acTippen('helfer3')" onblur="setTimeout(()=>acSchliessen('helfer3'),200)">
+          <div class="autocomplete-liste" id="ac-helfer3"></div>
+        </div>
+      </div>
+
+      <div class="feld-gruppe">
+        <label>Helfer 4</label>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="f-helfer4" placeholder="Name Helfer 4" autocomplete="off"
+            oninput="acTippen('helfer4')" onfocus="acTippen('helfer4')" onblur="setTimeout(()=>acSchliessen('helfer4'),200)">
+          <div class="autocomplete-liste" id="ac-helfer4"></div>
+        </div>
+      </div>
+
+      <div class="feld-gruppe">
+        <label>Flugzeit (Minuten) *</label>
+        <input type="number" id="f-flugzeit" placeholder="z.B. 45" min="0" step="1">
+      </div>
+
+      <div class="feld-gruppe">
+        <label>Gefundene Kitze</label>
+        <input type="number" id="f-kitze" placeholder="0" min="0">
+      </div>
+
+      <div class="feld-gruppe">
+        <label>Vereinsmitglied?</label>
+        <div class="toggle-gruppe">
+          <label class="toggle-option" id="lbl-vm-ja" onclick="toggleSetzen('vm','ja')">
+            <input type="radio" name="f-vm" id="f-vm-ja" value="ja"> &#10003; Ja (0,50 &#8364;/Min)
+          </label>
+          <label class="toggle-option" id="lbl-vm-nein" onclick="toggleSetzen('vm','nein')">
+            <input type="radio" name="f-vm" id="f-vm-nein" value="nein" checked> Nein (1,00 &#8364;/Min)
+          </label>
+        </div>
+      </div>
+
+      <div class="feld-gruppe">
+        <label>Anfahrtspauschale?</label>
+        <div class="toggle-gruppe">
+          <label class="toggle-option" id="lbl-anfahrt-ja" onclick="toggleSetzen('anfahrt','ja')">
+            <input type="radio" name="f-anfahrt" id="f-anfahrt-ja" value="ja"> &#10003; Ja
+          </label>
+          <label class="toggle-option" id="lbl-anfahrt-nein" onclick="toggleSetzen('anfahrt','nein')">
+            <input type="radio" name="f-anfahrt" id="f-anfahrt-nein" value="nein" checked> Nein
+          </label>
+        </div>
+      </div>
+
+      <div class="feld-gruppe form-voll">
+        <label>Bemerkung</label>
+        <textarea id="f-bemerkung" placeholder="Zusaetzliche Hinweise..." rows="2"></textarea>
+      </div>
+
+    </div>
+    <div class="btn-reihe">
+      <button class="btn btn-primaer" onclick="speichereEinsatz()" id="btn-speichern">&#128274; Einsatz speichern (Passwort erforderlich)</button>
+      <button class="btn btn-grau" onclick="leereFormular()">&#8635; Felder leeren</button>
+    </div>
+  </div>
+
+  <div class="karte">
+    <h2>&#128203; Einsatzliste</h2>
+    <div class="filter-reihe">
+      <input type="text" id="suche-einsatz" placeholder="&#128269; Suchen..." oninput="rendereTabelle()" style="flex:1;min-width:160px">
+      <select id="filter-jahr" onchange="rendereTabelle()"><option value="">Alle Jahre</option></select>
+      <select id="filter-monat" onchange="rendereTabelle()">
+        <option value="">Alle Monate</option>
+        <option value="1">Januar</option><option value="2">Februar</option><option value="3">Maerz</option>
+        <option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option>
+        <option value="7">Juli</option><option value="8">August</option><option value="9">September</option>
+        <option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option>
+      </select>
+    </div>
+    <div class="tabellen-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Datum</th><th>Revier / Einsatzort</th><th>Auftraggeber</th>
+            <th>Pilot</th><th>Helfer</th><th>Flugzeit</th><th>Kitze</th>
+            <th>Mitglied</th><th>Anfahrt</th><th>Kosten</th><th>Aktion</th>
+          </tr>
+        </thead>
+        <tbody id="einsatz-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MITGLIEDER ===== -->
+<div class="seite" id="seite-mitglieder">
+  <div class="karte">
+    <h2>&#128101; Mitgliederdatenbank</h2>
+    <p style="color:var(--text-leicht);font-size:13px;margin-bottom:14px">
+      Hier koennen sich Piloten und Helfer selbst eintragen. Auftraggeber mit Rechnungsdaten hinterlegen. Die Namen erscheinen automatisch als Vorschlag in der Einsatzerfassung.
+    </p>
+    <div class="inner-tabs">
+      <button class="inner-tab aktiv" onclick="zeigMitgliedTab('piloten',this)">&#128641; Piloten</button>
+      <button class="inner-tab" onclick="zeigMitgliedTab('helfer',this)">&#128101; Helfer</button>
+      <button class="inner-tab" onclick="zeigMitgliedTab('auftraggeber',this)">&#128205; Auftraggeber</button>
+      <button class="inner-tab" onclick="zeigMitgliedTab('reviere',this)">&#128144; Reviere</button>
+    </div>
+
+    <div id="mitglied-piloten">
+      <div class="form-raster"><div class="feld-gruppe"><label>Name Pilot *</label><input type="text" id="neu-pilot" placeholder="Vor- und Nachname"></div></div>
+      <div class="btn-reihe"><button class="btn btn-primaer" onclick="addMitglied('pilot')">&#43; Pilot eintragen</button></div>
+      <div id="meldung-pilot" class="meldung"></div>
+      <div class="tabellen-wrapper" style="margin-top:14px">
+        <table><thead><tr><th>Name</th><th>Einsaetze</th><th>Aktion</th></tr></thead><tbody id="piloten-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <div id="mitglied-helfer" style="display:none">
+      <div class="form-raster"><div class="feld-gruppe"><label>Name Helfer *</label><input type="text" id="neu-helfer" placeholder="Vor- und Nachname"></div></div>
+      <div class="btn-reihe"><button class="btn btn-primaer" onclick="addMitglied('helfer')">&#43; Helfer eintragen</button></div>
+      <div id="meldung-helfer" class="meldung"></div>
+      <div class="tabellen-wrapper" style="margin-top:14px">
+        <table><thead><tr><th>Name</th><th>Einsaetze</th><th>Aktion</th></tr></thead><tbody id="helfer-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <div id="mitglied-auftraggeber" style="display:none">
+      <div class="form-raster">
+        <div class="feld-gruppe"><label>Name / Firma *</label><input type="text" id="neu-ag-name" placeholder="Vor- und Nachname oder Firma"></div>
+        <div class="feld-gruppe"><label>Telefon</label><input type="tel" id="neu-ag-tel" placeholder="+49 ..."></div>
+        <div class="feld-gruppe"><label>E-Mail</label><input type="email" id="neu-ag-email" placeholder="email@beispiel.de"></div>
+        <div class="feld-gruppe"><label>Strasse &amp; Hausnummer</label><input type="text" id="neu-ag-strasse" placeholder="z.B. Musterstrasse 12"></div>
+        <div class="feld-gruppe"><label>PLZ &amp; Ort</label><input type="text" id="neu-ag-ort" placeholder="z.B. 57482 Wenden"></div>
+        <div class="feld-gruppe">
+          <label>Vereinsmitglied?</label>
+          <div class="toggle-gruppe">
+            <label class="toggle-option" id="lbl-neu-ag-vm-ja" onclick="agVmToggle('neu','ja')">
+              <input type="radio" name="neu-ag-vm" value="ja"> &#10003; Ja
+            </label>
+            <label class="toggle-option aktiv-nein" id="lbl-neu-ag-vm-nein" onclick="agVmToggle('neu','nein')">
+              <input type="radio" name="neu-ag-vm" value="nein" checked> Nein
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="btn-reihe"><button class="btn btn-primaer" onclick="addAuftraggeber()">&#43; Auftraggeber eintragen</button></div>
+      <div id="meldung-auftraggeber" class="meldung"></div>
+      <div class="tabellen-wrapper" style="margin-top:14px">
+        <table><thead><tr><th>Name</th><th>Mitglied</th><th>Telefon</th><th>E-Mail</th><th>Anschrift</th><th>Aktionen</th></tr></thead><tbody id="auftraggeber-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <div id="mitglied-reviere" style="display:none">
+      <p style="color:var(--text-leicht);font-size:13px;margin-bottom:14px">Hier kannst du Jagdreviere und Einsatzorte verwalten, bearbeiten und loeschen.</p>
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <input type="text" id="neu-revier" placeholder="Neues Revier / Einsatzort" style="flex:1;padding:10px 13px;border:2px solid var(--grau-hell);border-radius:var(--radius-klein);font-size:14px;font-family:inherit">
+        <button class="btn btn-primaer" onclick="addRevier()">&#43; Hinzufuegen</button>
+      </div>
+      <div id="meldung-revier" class="meldung"></div>
+      <div class="tabellen-wrapper">
+        <table><thead><tr><th>Revier / Einsatzort</th><th>Einsaetze</th><th>Aktionen</th></tr></thead><tbody id="reviere-tbody"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AUSWERTUNG ===== -->
+<div id="ag-edit-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(20,45,5,0.88);z-index:1000;align-items:center;justify-content:center;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch">
+  <div style="background:white;border-radius:12px;padding:28px;width:100%;max-width:440px;box-shadow:0 10px 40px rgba(0,0,0,0.35)">
+    <h2 style="color:var(--gruen-dunkel);margin-bottom:18px;font-size:17px;border-bottom:2px solid var(--gruen-blass);padding-bottom:10px">&#9998; Auftraggeber bearbeiten</h2>
+    <input type="hidden" id="edit-ag-id">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="feld-gruppe">
+        <label>Name / Firma *</label>
+        <input type="text" id="edit-ag-name" placeholder="Vor- und Nachname oder Firma">
+      </div>
+      <div class="feld-gruppe">
+        <label>Strasse &amp; Hausnummer</label>
+        <input type="text" id="edit-ag-strasse" placeholder="z.B. Musterstrasse 12">
+      </div>
+      <div class="feld-gruppe">
+        <label>PLZ &amp; Ort</label>
+        <input type="text" id="edit-ag-ort" placeholder="z.B. 57482 Wenden">
+      </div>
+      <div class="feld-gruppe">
+        <label>Telefon</label>
+        <input type="tel" id="edit-ag-tel" placeholder="+49 ...">
+      </div>
+      <div class="feld-gruppe">
+        <label>E-Mail</label>
+        <input type="email" id="edit-ag-email" placeholder="email@beispiel.de">
+      </div>
+      <div class="feld-gruppe">
+        <label>Vereinsmitglied?</label>
+        <div class="toggle-gruppe">
+          <label class="toggle-option" id="lbl-edit-ag-vm-ja" onclick="agVmToggle('edit','ja')">
+            <input type="radio" name="edit-ag-vm" value="ja"> &#10003; Ja
+          </label>
+          <label class="toggle-option" id="lbl-edit-ag-vm-nein" onclick="agVmToggle('edit','nein')">
+            <input type="radio" name="edit-ag-vm" value="nein"> Nein
+          </label>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn btn-grau" style="flex:1" onclick="schliesseAgEdit()">Abbrechen</button>
+      <button class="btn btn-primaer" style="flex:1" onclick="speichereAgEdit()">&#10003; Speichern</button>
+    </div>
+    <div id="meldung-ag-edit" class="meldung" style="margin-top:10px;margin-bottom:0"></div>
+  </div>
+</div>
+
+<!-- ===== AUSWERTUNG ===== -->
+<div class="seite" id="seite-auswertung">
+  <div class="filter-reihe">
+    <select id="aus-jahr" onchange="rendereAuswertung()"><option value="">Alle Jahre</option></select>
+    <select id="aus-monat" onchange="rendereAuswertung()">
+      <option value="">Alle Monate</option>
+      <option value="1">Januar</option><option value="2">Februar</option><option value="3">Maerz</option>
+      <option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option>
+      <option value="7">Juli</option><option value="8">August</option><option value="9">September</option>
+      <option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option>
+    </select>
+    <select id="aus-auftraggeber" onchange="rendereAuswertung()" style="min-width:160px">
+      <option value="">Alle Auftraggeber</option>
+    </select>
+    <button class="btn btn-amber" onclick="exportiereCSV()">&#128190; CSV speichern</button>
+    <button class="btn btn-grau" onclick="druckeAuswertung()">&#128438; Drucken / PDF</button>
+  </div>
+  <div id="auswertung-inhalt"></div>
+</div>
+
+<!-- ===== RECHNUNG ===== -->
+<div class="seite" id="seite-rechnung">
+  <div class="karte rechnung-steuerung">
+    <h2>&#129534; Rechnung erstellen</h2>
+    <div class="form-raster">
+      <div class="feld-gruppe">
+        <label>Auftraggeber</label>
+        <select id="rechnung-ag" onchange="rendereRechnung()"><option value="">-- Auftraggeber waehlen --</option></select>
+      </div>
+      <div class="feld-gruppe">
+        <label>Jahr</label>
+        <select id="rechnung-jahr" onchange="rendereRechnung()"><option value="">Alle</option></select>
+      </div>
+      <div class="feld-gruppe">
+        <label>Monat</label>
+        <select id="rechnung-monat" onchange="rendereRechnung()">
+          <option value="">Alle Monate</option>
+          <option value="1">Januar</option><option value="2">Februar</option><option value="3">Maerz</option>
+          <option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option>
+          <option value="7">Juli</option><option value="8">August</option><option value="9">September</option>
+          <option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option>
+        </select>
+      </div>
+      <div class="feld-gruppe">
+        <label>Rechnungsnummer (automatisch)</label>
+        <input type="text" id="rechnung-nummer" placeholder="wird automatisch vergeben" readonly
+          style="background:var(--gruen-blass);font-weight:700;font-family:monospace;letter-spacing:0.05em;cursor:default">
+      </div>
+    </div>
+    <div class="btn-reihe">
+      <button class="btn btn-primaer" onclick="speichereUndDownloadePDF()">&#128196; PDF erstellen &amp; speichern</button>
+      <button class="btn btn-amber" onclick="exportiereRechnungCSV()">&#128190; CSV exportieren</button>
+    </div>
+    <div id="meldung-rechnung-meldung" class="meldung"></div>
+  </div>
+  <div id="rechnung-vorschau"></div>
+
+  <div class="karte" style="margin-top:14px">
+    <h2>&#128196; Gespeicherte Rechnungen</h2>
+    <div class="tabellen-wrapper">
+      <table>
+        <thead><tr><th>Nr.</th><th>Datum</th><th>Auftraggeber</th><th>Betrag</th><th>Aktionen</th></tr></thead>
+        <tbody id="rechnungen-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SICHERHEITSFRAGE MODAL -->
+<div id="sicherheitsfrage-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(20,45,5,0.93);z-index:1000;align-items:center;justify-content:center;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch">
+  <div style="background:white;border-radius:12px;padding:32px 28px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,0.4)">
+    <div style="font-size:36px;text-align:center;margin-bottom:12px">&#128272;</div>
+    <h2 style="color:var(--gruen-dunkel);text-align:center;margin-bottom:8px;font-size:17px">Sicherheitsfrage</h2>
+    <p style="color:var(--text-leicht);font-size:13px;text-align:center;margin-bottom:18px">Bitte beantworten Sie die Sicherheitsfrage um fortzufahren:</p>
+    <div style="background:var(--gruen-blass);border:1.5px solid var(--gruen-rand);border-radius:8px;padding:14px;margin-bottom:16px;font-size:14px;font-weight:600;color:var(--gruen-dunkel);text-align:center">
+      &#128300; Wie hei&#223;t die Kanzel am Mahlbaum in Gerlingen?
+    </div>
+    <input type="text" id="sicherheits-antwort" placeholder="Ihre Antwort..." style="width:100%;padding:12px 14px;border:2px solid var(--grau-hell);border-radius:8px;font-size:15px;font-family:inherit;margin-bottom:12px" onkeydown="if(event.key==='Enter')pruefeSicherheitsfrage()">
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-grau" style="flex:1" onclick="schliesseSicherheitsfrage()">Abbrechen</button>
+      <button class="btn btn-primaer" style="flex:1" onclick="pruefeSicherheitsfrage()">&#10003; Bestaetigen</button>
+    </div>
+    <div id="sicherheits-fehler" style="color:var(--rot);font-size:13px;font-weight:600;margin-top:10px;display:none;text-align:center">Falsche Antwort! Zugriff verweigert.</div>
+  </div>
+</div>
+
+<!-- ===== EINSTELLUNGEN ===== -->
+<div class="seite" id="seite-einstellungen">
+  <div class="karte">
+    <h2>&#128274; Passwoerter aendern</h2>
+    <p style="font-size:13px;color:var(--text-leicht);margin-bottom:14px">&#128272; Jede Passwortaenderung erfordert die Beantwortung der Sicherheitsfrage.</p>
+
+    <div class="einstellung-gruppe" style="align-items:flex-start;flex-wrap:wrap">
+      <div class="einstellung-label">
+        <strong>Passwort Einsatzerfassung</strong>
+        <span>Schuetzt die Dateneingabe beim Speichern</span>
+        <div style="margin-top:6px;display:flex;align-items:center;gap:8px;background:var(--gruen-blass);border:1px solid var(--gruen-rand);border-radius:6px;padding:6px 10px">
+          <span style="font-size:11px;color:var(--gruen-dunkel);font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Aktuell:</span>
+          <span id="anzeige-pw-erfassung" style="font-family:monospace;font-size:14px;font-weight:700;color:var(--gruen-dunkel);letter-spacing:0.05em"></span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <input type="text" id="new-pw-erfassung" placeholder="Neues Passwort eingeben" style="width:220px">
+        <button class="btn btn-primaer btn-klein" onclick="oeffneSicherheitsfrage('erfassung')">&#128274; Passwort aendern</button>
+      </div>
+    </div>
+
+    <div class="einstellung-gruppe" style="align-items:flex-start;flex-wrap:wrap">
+      <div class="einstellung-label">
+        <strong>Passwort Auswertung &amp; Rechnung</strong>
+        <span>Schuetzt Auswertung und Rechnung</span>
+        <div style="margin-top:6px;display:flex;align-items:center;gap:8px;background:var(--gruen-blass);border:1px solid var(--gruen-rand);border-radius:6px;padding:6px 10px">
+          <span style="font-size:11px;color:var(--gruen-dunkel);font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Aktuell:</span>
+          <span id="anzeige-pw-auswertung" style="font-family:monospace;font-size:14px;font-weight:700;color:var(--gruen-dunkel);letter-spacing:0.05em"></span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <input type="text" id="new-pw-auswertung" placeholder="Neues Passwort eingeben" style="width:220px">
+        <button class="btn btn-primaer btn-klein" onclick="oeffneSicherheitsfrage('auswertung')">&#128274; Passwort aendern</button>
+      </div>
+    </div>
+
+    <div class="einstellung-gruppe" style="align-items:flex-start;flex-wrap:wrap">
+      <div class="einstellung-label">
+        <strong>Passwort Einstellungen</strong>
+        <span>Schuetzt den Einstellungsbereich</span>
+        <div style="margin-top:6px;display:flex;align-items:center;gap:8px;background:var(--gruen-blass);border:1px solid var(--gruen-rand);border-radius:6px;padding:6px 10px">
+          <span style="font-size:11px;color:var(--gruen-dunkel);font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Aktuell:</span>
+          <span id="anzeige-pw-einstellungen" style="font-family:monospace;font-size:14px;font-weight:700;color:var(--gruen-dunkel);letter-spacing:0.05em"></span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <input type="text" id="new-pw-einstellungen" placeholder="Neues Passwort eingeben" style="width:220px">
+        <button class="btn btn-primaer btn-klein" onclick="oeffneSicherheitsfrage('einstellungen')">&#128274; Passwort aendern</button>
+      </div>
+    </div>
+
+    <div id="meldung-einstellungen" class="meldung"></div>
+  </div>
+
+  <div class="karte">
+    <h2>&#128176; Preise &amp; Pauschalen</h2>
+    <div class="einstellung-gruppe">
+      <div class="einstellung-label"><strong>Satz Nicht-Vereinsmitglied (&#8364;/Min)</strong><span>Standard: 1,00 &#8364; pro Flugminute</span></div>
+      <input type="number" id="preis-nvm" placeholder="1.00" step="0.01">
+      <button class="btn btn-primaer btn-klein" onclick="speicherePreise()">Speichern</button>
+    </div>
+    <div class="einstellung-gruppe">
+      <div class="einstellung-label"><strong>Satz Vereinsmitglied (&#8364;/Min)</strong><span>Standard: 0,50 &#8364; pro Flugminute</span></div>
+      <input type="number" id="preis-vm" placeholder="0.50" step="0.01">
+      <button class="btn btn-primaer btn-klein" onclick="speicherePreise()">Speichern</button>
+    </div>
+    <div class="einstellung-gruppe">
+      <div class="einstellung-label"><strong>Anfahrtspauschale (&#8364;)</strong><span>Standard: 20,00 &#8364; pauschal</span></div>
+      <input type="number" id="preis-anfahrt" placeholder="20.00" step="0.01">
+      <button class="btn btn-primaer btn-klein" onclick="speicherePreise()">Speichern</button>
+    </div>
+    <div id="meldung-preise" class="meldung"></div>
+  </div>
+
+  <div class="karte">
+    <h2>&#128202; Datensicherung</h2>
+    <div class="einstellung-gruppe">
+      <div class="einstellung-label"><strong>Alle Daten exportieren</strong><span>Vollstaendige Sicherung als JSON</span></div>
+      <button class="btn btn-amber" onclick="exportiereBackup()">&#128190; Backup erstellen</button>
+    </div>
+    <div class="einstellung-gruppe">
+      <div class="einstellung-label"><strong>Daten importieren</strong><span>Backup wiederherstellen</span></div>
+      <input type="file" id="import-datei" accept=".json" onchange="importiereBackup(event)" style="display:none">
+      <button class="btn btn-grau" onclick="document.getElementById('import-datei').click()">&#128193; Backup laden</button>
+    </div>
+  </div>
+</div>
+
+</main>
+<script>
+// ===== STAMMDATEN (Vorbelegt aus Excel) =====
+var STAMM_PILOTEN = ['Louis Jung','Michael Sommer','Florian Sommer','Marie Jung','Lisa Koerner','Philipp Hunold','Marcel Rademacher','Andreas Kreutz'];
+var STAMM_HELFER = ['Sonja Jung','Karolin Niederschlag','Steffi Buerger','Louis Jung','Michael Sommer','Florian Sommer','Marcel Rademacher','Andreas Kreutz'];
+var STAMM_REVIERE = ['Musterort','Aussenbereich Nord','Gerlingen Sommer','Hillmicke Bruen Sommer','Hillmicke Wurm','Moellmicke Koch','Wenden Nord Gonchior','Huemsborn Stork','Huemsborn Huette','Ottfingen Scherer'];
+var STAMM_AUFTRAGGEBER = [{id:1,name:'Michael Sommer',tel:'',email:'',adresse:''},{id:2,name:'Louis Jung',tel:'',email:'',adresse:''},{id:3,name:'Tobias Dochow',tel:'',email:'',adresse:''}];
+
+var LOGO_BASE64 = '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';
+
+// ===== DATENSTRUKTUR =====
+var D = {
+  einsaetze: [],
+  piloten: [],
+  helfer: [],
+  auftraggeber: [],
+  reviere: [],
+  rechnungen: [],
+  naechsteNr: 1,
+  pw: { erfassung: 'Kitz2026', auswertung: 'Kitz2026', einstellungen: 'Kitz2026' },
+  preise: { nvm: 1.00, vm: 0.50, anfahrt: 20.00 }
+};
+
+var freigeschaltet = { erfassung: false, auswertung: false, einstellungen: false };
+var bearbeitenId = null;
+
+// ===== SPEICHERN/LADEN =====
+function speichern() { try { localStorage.setItem('wkr_v3', JSON.stringify(D)); } catch(e){} }
+
+function laden() {
+  try {
+    var g = localStorage.getItem('wkr_v3');
+    if (g) {
+      var imp = JSON.parse(g);
+      Object.assign(D, imp);
+    } else {
+      // Erststart: Stammdaten laden
+      D.piloten = STAMM_PILOTEN.slice();
+      D.helfer = STAMM_HELFER.slice();
+      D.reviere = STAMM_REVIERE.slice();
+      D.auftraggeber = STAMM_AUFTRAGGEBER.map(function(a){ return Object.assign({},a); });
+      speichern();
+    }
+  } catch(e) {
+    D.piloten = STAMM_PILOTEN.slice();
+    D.helfer = STAMM_HELFER.slice();
+    D.reviere = STAMM_REVIERE.slice();
+    D.auftraggeber = STAMM_AUFTRAGGEBER.map(function(a){ return Object.assign({},a); });
+  }
+  ladeEinstellungsFelder();
+  aktualisiereFilter();
+  rendereTabelle();
+  rendereMitglieder();
+  aktualisiereRechnungsAG();
+  aktualisiereAuswertungsAG();
+  if (!D.rechnungen) D.rechnungen = [];
+  if (!D.naechsteNr) D.naechsteNr = 1;
+  rendereGespeicherteRechnungen();
+}
+
+// ===== PASSWORT =====
+var sicherheitsPWTyp = null;
+var SICHERHEITS_ANTWORT = 'Saukanzel';
+
+function pruefePW(typ) {
+  var el = document.getElementById('pw-eingabe-' + typ);
+  var pw = el.value;
+  var richtig = D.pw[typ] || 'Kitz2026';
+  if (pw === richtig) {
+    freigeschaltet[typ] = true;
+    document.getElementById('pw-' + typ).style.display = 'none';
+    el.value = '';
+    // Speichern-Button aktualisieren wenn Erfassung freigeschaltet
+    if (typ === 'erfassung') {
+      var sb = document.getElementById('btn-speichern');
+      if (sb) sb.innerHTML = '&#10003; Einsatz speichern';
+    }
+    var ziel = _zielSeite || typ;
+    var btn  = _zielBtn  || document.getElementById('nav-' + ziel);
+    _zielSeite = null; _zielBtn = null;
+    wechsleSeiteDirekt(ziel, btn);
+  } else {
+    var fe = document.getElementById('pw-fehler-' + typ);
+    fe.style.display = 'block';
+    setTimeout(function(){ fe.style.display='none'; }, 2500);
+    el.value = '';
+    el.focus();
+  }
+}
+
+function oeffneSicherheitsfrage(typ) {
+  var neu = document.getElementById('new-pw-' + typ).value;
+  if (!neu) { zeigMeldung('einstellungen','Bitte zuerst ein neues Passwort eingeben!','fehler'); return; }
+  sicherheitsPWTyp = typ;
+  document.getElementById('sicherheits-antwort').value = '';
+  document.getElementById('sicherheits-fehler').style.display = 'none';
+  document.getElementById('sicherheitsfrage-overlay').style.display = 'flex';
+  setTimeout(function(){ document.getElementById('sicherheits-antwort').focus(); }, 100);
+}
+
+function pruefeSicherheitsfrage() {
+  var antwort = document.getElementById('sicherheits-antwort').value.trim();
+  if (antwort.toLowerCase() === SICHERHEITS_ANTWORT.toLowerCase()) {
+    var typ = sicherheitsPWTyp;
+    var neu = document.getElementById('new-pw-' + typ).value;
+    D.pw[typ] = neu;
+    speichern();
+    document.getElementById('new-pw-' + typ).value = '';
+    schliesseSicherheitsfrage();
+    ladeEinstellungsFelder();
+    zeigMeldung('einstellungen', 'Passwort erfolgreich geaendert!', 'erfolg');
+  } else {
+    document.getElementById('sicherheits-fehler').style.display = 'block';
+    document.getElementById('sicherheits-antwort').value = '';
+    document.getElementById('sicherheits-antwort').focus();
+  }
+}
+
+function schliesseSicherheitsfrage() {
+  document.getElementById('sicherheitsfrage-overlay').style.display = 'none';
+  sicherheitsPWTyp = null;
+}
+
+// ===== NAVIGATION =====
+var _zielSeite = null;
+var _zielBtn = null;
+
+function schliesseAlleOverlays() {
+  ['pw-erfassung','pw-auswertung','pw-einstellungen','sicherheitsfrage-overlay','ag-edit-overlay'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+}
+
+function zeigSeite(name, btn) {
+  // Mitglieder immer frei zugaenglich
+  if (name === 'mitglieder') {
+    schliesseAlleOverlays();
+    wechsleSeiteDirekt('mitglieder', btn);
+    return;
+  }
+  // Einsatzerfassung: Seite anzeigen, Passwort erst beim Speichern
+  if (name === 'erfassung') {
+    schliesseAlleOverlays();
+    wechsleSeiteDirekt('erfassung', btn);
+    return;
+  }
+  // Auswertung & Rechnung: Passwort beim Klick
+  if ((name === 'auswertung' || name === 'rechnung') && !freigeschaltet.auswertung) {
+    _zielSeite = name; _zielBtn = btn;
+    document.getElementById('pw-auswertung').style.display = 'flex';
+    setTimeout(function(){ document.getElementById('pw-eingabe-auswertung').focus(); }, 50);
+    return;
+  }
+  // Einstellungen: Passwort beim Klick
+  if (name === 'einstellungen' && !freigeschaltet.einstellungen) {
+    _zielSeite = 'einstellungen'; _zielBtn = btn;
+    document.getElementById('pw-einstellungen').style.display = 'flex';
+    setTimeout(function(){ document.getElementById('pw-eingabe-einstellungen').focus(); }, 50);
+    return;
+  }
+  wechsleSeiteDirekt(name, btn);
+}
+
+function wechsleSeiteDirekt(name, btn) {
+  document.querySelectorAll('.seite').forEach(function(s){ s.classList.remove('aktiv'); });
+  var s = document.getElementById('seite-' + name);
+  if (s) s.classList.add('aktiv');
+  document.querySelectorAll('nav button').forEach(function(b){ b.classList.remove('aktiv'); });
+  if (btn) btn.classList.add('aktiv');
+  else {
+    var nb = document.getElementById('nav-' + name);
+    if (nb) nb.classList.add('aktiv');
+  }
+  if (name === 'auswertung') { aktualisiereAuswertungsAG(); rendereAuswertung(); }
+  if (name === 'rechnung') { aktualisiereRechnungsAG(); aktualisiereRechnungsNrAnzeige(); rendereRechnung(); rendereGespeicherteRechnungen(); }
+  if (name === 'einstellungen') ladeEinstellungsFelder();
+}
+
+// ===== DATUM =====
+function heute() {
+  var d = new Date(), m = String(d.getMonth()+1).padStart(2,'0'), t = String(d.getDate()).padStart(2,'0');
+  return d.getFullYear()+'-'+m+'-'+t;
+}
+function fmtDatum(d) {
+  if (!d) return '';
+  var p = d.split('-');
+  return p.length===3 ? p[2]+'.'+p[1]+'.'+p[0] : d;
+}
+function fmtEuro(n) { return n.toFixed(2).replace('.',',') + ' \u20ac'; }
+
+// ===== TOGGLE =====
+function toggleSetzen(gruppe, wert) {
+  if (gruppe === 'vm') {
+    document.getElementById('f-vm-' + wert).checked = true;
+    document.getElementById('lbl-vm-ja').className = 'toggle-option' + (wert==='ja' ? ' aktiv-vm' : '');
+    document.getElementById('lbl-vm-nein').className = 'toggle-option' + (wert==='nein' ? ' aktiv-kein' : '');
+  } else {
+    document.getElementById('f-anfahrt-' + wert).checked = true;
+    document.getElementById('lbl-anfahrt-ja').className = 'toggle-option' + (wert==='ja' ? ' aktiv-ja' : '');
+    document.getElementById('lbl-anfahrt-nein').className = 'toggle-option' + (wert==='nein' ? ' aktiv-nein' : '');
+  }
+}
+
+// ===== AUTOCOMPLETE =====
+var acPools = {
+  revier: function(){ return D.reviere || []; },
+  auftraggeber: function(){ return D.auftraggeber.map(function(a){ return a.name; }); },
+  pilot: function(){ return D.piloten; },
+  helfer1: function(){ return D.helfer; },
+  helfer2: function(){ return D.helfer; },
+  helfer3: function(){ return D.helfer; },
+  helfer4: function(){ return D.helfer; }
+};
+
+function acTippen(feld) {
+  var inp = document.getElementById('f-' + feld);
+  var lst = document.getElementById('ac-' + feld);
+  var val = (inp.value || '').toLowerCase();
+  var opts = acPools[feld] ? acPools[feld]() : [];
+  var filt = opts.filter(function(o){ return o.toLowerCase().includes(val); });
+  lst.innerHTML = '';
+  if (!filt.length) { lst.classList.remove('offen'); return; }
+  filt.forEach(function(opt) {
+    var div = document.createElement('div');
+    div.className = 'autocomplete-eintrag';
+    div.textContent = opt;
+    div.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      inp.value = opt;
+      lst.classList.remove('offen');
+      acAutoAdd(feld, opt);
+      // Auto-Vereinsmitglied setzen wenn Auftraggeber ausgewaehlt
+      if (feld === 'auftraggeber') {
+        var ag = D.auftraggeber.find(function(a){ return a.name === opt; });
+        if (ag) toggleSetzen('vm', ag.vereinsmitglied || 'nein');
+      }
+    });
+    lst.appendChild(div);
+  });
+  lst.classList.add('offen');
+}
+
+function acSchliessen(feld) {
+  var inp = document.getElementById('f-' + feld);
+  document.getElementById('ac-' + feld).classList.remove('offen');
+  if (inp.value.trim()) {
+    acAutoAdd(feld, inp.value.trim());
+    // Auto-Vereinsmitglied setzen
+    if (feld === 'auftraggeber') {
+      var ag = D.auftraggeber.find(function(a){ return a.name === inp.value.trim(); });
+      if (ag) toggleSetzen('vm', ag.vereinsmitglied || 'nein');
+    }
+  }
+}
+
+function acAutoAdd(feld, wert) {
+  if (!wert) return;
+  if (feld === 'revier') {
+    if (!D.reviere) D.reviere = [];
+    if (!D.reviere.includes(wert)) { D.reviere.push(wert); speichern(); }
+  } else if (feld === 'auftraggeber') {
+    var ex = D.auftraggeber.some(function(a){ return a.name===wert; });
+    if (!ex) { D.auftraggeber.push({id:Date.now(),name:wert,tel:'',email:'',strasse:'',ort:'',vereinsmitglied:'nein'}); speichern(); rendereMitglieder(); aktualisiereRechnungsAG(); }
+  } else if (feld==='pilot') {
+    if (!D.piloten.includes(wert)) { D.piloten.push(wert); speichern(); rendereMitglieder(); }
+  } else if (feld==='helfer1'||feld==='helfer2'||feld==='helfer3'||feld==='helfer4') {
+    if (!D.helfer.includes(wert)) { D.helfer.push(wert); speichern(); rendereMitglieder(); }
+  }
+}
+
+// ===== KOSTENBERECHNUNG =====
+function berechneKosten(e) {
+  var satz = e.vereinsmitglied === 'ja' ? D.preise.vm : D.preise.nvm;
+  var flugkosten = (e.flugzeit || 0) * satz;
+  var fahrtkosten = e.anfahrt === 'ja' ? D.preise.anfahrt : 0;
+  return { flugkosten: flugkosten, fahrtkosten: fahrtkosten, gesamt: flugkosten + fahrtkosten, satz: satz };
+}
+
+// ===== EINSATZ SPEICHERN =====
+function speichereEinsatz() {
+  // Passwort pruefen bevor gespeichert wird
+  if (!freigeschaltet.erfassung) {
+    _zielSeite = 'erfassung';
+    document.getElementById('pw-erfassung').style.display = 'flex';
+    setTimeout(function(){ document.getElementById('pw-eingabe-erfassung').focus(); }, 50);
+    return;
+  }
+  var datum = document.getElementById('f-datum').value;
+  var revier = document.getElementById('f-revier').value.trim();
+  var auftraggeber = document.getElementById('f-auftraggeber').value.trim();
+  var pilot = document.getElementById('f-pilot').value.trim();
+  var flugzeit = parseFloat(document.getElementById('f-flugzeit').value) || 0;
+
+  if (!datum || !revier || !auftraggeber || !pilot || !flugzeit) {
+    zeigMeldung('erfassung', 'Bitte Datum, Revier, Auftraggeber, Pilot und Flugzeit ausfullen!', 'fehler');
+    return;
+  }
+
+  acAutoAdd('revier', revier);
+  acAutoAdd('auftraggeber', auftraggeber);
+  acAutoAdd('pilot', pilot);
+  ['helfer1','helfer2','helfer3','helfer4'].forEach(function(h) {
+    var v = document.getElementById('f-'+h).value.trim();
+    if (v) acAutoAdd(h, v);
+  });
+
+  var vm = document.querySelector('input[name="f-vm"]:checked').value;
+  var anfahrt = document.querySelector('input[name="f-anfahrt"]:checked').value;
+
+  var einsatz = {
+    id: bearbeitenId || Date.now(),
+    datum: datum,
+    revier: revier,
+    auftraggeber: auftraggeber,
+    pilot: pilot,
+    helfer1: document.getElementById('f-helfer1').value.trim(),
+    helfer2: document.getElementById('f-helfer2').value.trim(),
+    helfer3: document.getElementById('f-helfer3').value.trim(),
+    helfer4: document.getElementById('f-helfer4').value.trim(),
+    flugzeit: flugzeit,
+    kitze: parseInt(document.getElementById('f-kitze').value) || 0,
+    vereinsmitglied: vm,
+    anfahrt: anfahrt,
+    bemerkung: document.getElementById('f-bemerkung').value.trim()
+  };
+
+  if (bearbeitenId) {
+    var idx = D.einsaetze.findIndex(function(e){ return e.id===bearbeitenId; });
+    if (idx>=0) D.einsaetze[idx] = einsatz;
+    bearbeitenId = null;
+  } else {
+    D.einsaetze.push(einsatz);
+  }
+
+  speichern();
+  aktualisiereFilter();
+  rendereTabelle();
+  leereFormular();
+  zeigMeldung('erfassung', 'Einsatz erfolgreich gespeichert!', 'erfolg');
+}
+
+function leereFormular() {
+  document.getElementById('f-datum').value = heute();
+  ['revier','auftraggeber','pilot','helfer1','helfer2','helfer3','helfer4','flugzeit','kitze','bemerkung'].forEach(function(f){
+    var el = document.getElementById('f-'+f); if(el) el.value='';
+  });
+  toggleSetzen('vm','nein');
+  toggleSetzen('anfahrt','nein');
+  bearbeitenId = null;
+}
+
+function bearbeiteEinsatz(id) {
+  if (!freigeschaltet.erfassung) {
+    _zielSeite = 'erfassung';
+    document.getElementById('pw-erfassung').style.display = 'flex';
+    setTimeout(function(){ document.getElementById('pw-eingabe-erfassung').focus(); }, 50);
+    return;
+  }
+  var e = D.einsaetze.find(function(x){ return x.id===id; });
+  if (!e) return;
+  bearbeitenId = id;
+  document.getElementById('f-datum').value = e.datum;
+  document.getElementById('f-revier').value = e.revier || e.einsatzort || e.jagdrevier || '';
+  document.getElementById('f-auftraggeber').value = e.auftraggeber;
+  document.getElementById('f-pilot').value = e.pilot;
+  document.getElementById('f-helfer1').value = e.helfer1||'';
+  document.getElementById('f-helfer2').value = e.helfer2||'';
+  document.getElementById('f-helfer3').value = e.helfer3||'';
+  document.getElementById('f-helfer4').value = e.helfer4||'';
+  document.getElementById('f-flugzeit').value = e.flugzeit||'';
+  document.getElementById('f-kitze').value = e.kitze||'';
+  document.getElementById('f-bemerkung').value = e.bemerkung||'';
+  toggleSetzen('vm', e.vereinsmitglied||'nein');
+  toggleSetzen('anfahrt', e.anfahrt||'nein');
+  window.scrollTo(0,0);
+  zeigMeldung('erfassung','Einsatz wird bearbeitet. Anpassen und speichern.','erfolg');
+}
+
+function loescheEinsatz(id) {
+  if (!freigeschaltet.erfassung) {
+    _zielSeite = 'erfassung';
+    document.getElementById('pw-erfassung').style.display = 'flex';
+    setTimeout(function(){ document.getElementById('pw-eingabe-erfassung').focus(); }, 50);
+    return;
+  }
+  if (!confirm('Diesen Einsatz wirklich loeschen?')) return;
+  D.einsaetze = D.einsaetze.filter(function(e){ return e.id!==id; });
+  speichern(); aktualisiereFilter(); rendereTabelle();
+}
+
+// ===== TABELLE =====
+function rendereTabelle() {
+  var suche = (document.getElementById('suche-einsatz').value||'').toLowerCase();
+  var jahr = document.getElementById('filter-jahr').value;
+  var monat = document.getElementById('filter-monat').value;
+  var filt = D.einsaetze.filter(function(e) {
+    var j = e.datum?e.datum.split('-')[0]:'', m = e.datum?parseInt(e.datum.split('-')[1]):'';
+    if (jahr&&j!==jahr) return false;
+    if (monat&&String(m)!==monat) return false;
+    if (suche) { var t=(e.einsatzort+e.jagdrevier+e.auftraggeber+e.pilot+(e.helfer1||'')).toLowerCase(); if(!t.includes(suche)) return false; }
+    return true;
+  }).sort(function(a,b){ return b.datum.localeCompare(a.datum); });
+
+  var tbody = document.getElementById('einsatz-tbody');
+  if (!filt.length) { tbody.innerHTML='<tr><td colspan="11" style="text-align:center;color:var(--grau-mitte);padding:24px">Keine Eintraege gefunden</td></tr>'; return; }
+
+  tbody.innerHTML = filt.map(function(e) {
+    var k = berechneKosten(e);
+    var helfer = [e.helfer1,e.helfer2,e.helfer3,e.helfer4].filter(Boolean).join(', ');
+    var rev = e.revier || e.einsatzort || e.jagdrevier || '';
+    return '<tr>'+
+      '<td>'+fmtDatum(e.datum)+'</td>'+
+      '<td>'+rev+'</td>'+
+      '<td>'+e.auftraggeber+'</td>'+
+      '<td>'+e.pilot+'</td>'+
+      '<td>'+(helfer||'&#8212;')+'</td>'+
+      '<td>'+e.flugzeit+' min</td>'+
+      '<td><span class="badge badge-gruen">'+e.kitze+'</span></td>'+
+      '<td>'+(e.vereinsmitglied==='ja'?'<span class="badge badge-vm">Ja</span>':'Nein')+'</td>'+
+      '<td>'+(e.anfahrt==='ja'?'<span class="badge badge-amber">Ja</span>':'&#8212;')+'</td>'+
+      '<td style="font-weight:700;white-space:nowrap">'+fmtEuro(k.gesamt)+'</td>'+
+      '<td style="white-space:nowrap">'+
+        '<button class="btn btn-grau btn-klein" onclick="bearbeiteEinsatz('+e.id+')" title="Bearbeiten">&#9998;</button> '+
+        '<button class="btn btn-rot btn-klein" onclick="loescheEinsatz('+e.id+')" title="Loeschen">&#128465;</button>'+
+      '</td>'+
+    '</tr>';
+  }).join('');
+}
+
+// ===== FILTER =====
+function aktualisiereFilter() {
+  var jahre = [...new Set(D.einsaetze.map(function(e){ return e.datum?e.datum.split('-')[0]:''; }).filter(Boolean))].sort().reverse();
+  ['filter-jahr','aus-jahr','rechnung-jahr'].forEach(function(id) {
+    var s = document.getElementById(id); if(!s) return;
+    var ak = s.value;
+    s.innerHTML = '<option value="">Alle Jahre</option>' + jahre.map(function(j){ return '<option value="'+j+'">'+j+'</option>'; }).join('');
+    if (ak) s.value = ak;
+  });
+  aktualisiereAuswertungsAG();
+}
+
+// ===== MITGLIEDER =====
+function zeigMitgliedTab(name, btn) {
+  ['piloten','helfer','auftraggeber','reviere'].forEach(function(t){
+    var el = document.getElementById('mitglied-'+t);
+    if (el) el.style.display = t===name ? 'block' : 'none';
+  });
+  document.querySelectorAll('.inner-tab').forEach(function(b){ b.classList.remove('aktiv'); });
+  btn.classList.add('aktiv');
+  if (name === 'reviere') rendereReviere();
+}
+
+function addMitglied(typ) {
+  var inp = document.getElementById('neu-'+typ);
+  var name = inp.value.trim();
+  if (!name) { zeigMeldung(typ,'Bitte einen Namen eingeben!','fehler'); return; }
+  var liste = typ==='pilot'?D.piloten:D.helfer;
+  if (liste.includes(name)) { zeigMeldung(typ,'Dieser Name ist bereits vorhanden.','fehler'); return; }
+  liste.push(name); speichern(); rendereMitglieder(); inp.value='';
+  zeigMeldung(typ, name+' wurde eingetragen!','erfolg');
+}
+
+function addAuftraggeber() {
+  var name = document.getElementById('neu-ag-name').value.trim();
+  if (!name) { zeigMeldung('auftraggeber','Bitte einen Namen eingeben!','fehler'); return; }
+  if (D.auftraggeber.some(function(a){ return a.name===name; })) { zeigMeldung('auftraggeber','Bereits vorhanden.','fehler'); return; }
+  var vm = document.querySelector('input[name="neu-ag-vm"]:checked');
+  D.auftraggeber.push({ id:Date.now(), name:name,
+    tel:document.getElementById('neu-ag-tel').value.trim(),
+    email:document.getElementById('neu-ag-email').value.trim(),
+    strasse:document.getElementById('neu-ag-strasse').value.trim(),
+    ort:document.getElementById('neu-ag-ort').value.trim(),
+    vereinsmitglied: vm ? vm.value : 'nein'
+  });
+  speichern(); rendereMitglieder(); aktualisiereRechnungsAG();
+  ['neu-ag-name','neu-ag-tel','neu-ag-email','neu-ag-strasse','neu-ag-ort'].forEach(function(id){ document.getElementById(id).value=''; });
+  agVmToggle('neu','nein');
+  zeigMeldung('auftraggeber', name+' wurde eingetragen!','erfolg');
+}
+
+function rendereMitglieder() {
+  document.getElementById('piloten-tbody').innerHTML = D.piloten.length ? D.piloten.map(function(p, i){
+    var anz=D.einsaetze.filter(function(e){ return e.pilot===p; }).length;
+    return '<tr><td>'+p+'</td><td><span class="badge badge-gruen">'+anz+'</span></td><td><button class="btn btn-rot btn-klein" onclick="loescheMitglied(\'pilot\','+i+')">&#128465;</button></td></tr>';
+  }).join('') : '<tr><td colspan="3" style="text-align:center;color:var(--grau-mitte);padding:16px">Noch keine Piloten eingetragen</td></tr>';
+
+  document.getElementById('helfer-tbody').innerHTML = D.helfer.length ? D.helfer.map(function(h, i){
+    var anz=D.einsaetze.filter(function(e){ return e.helfer1===h||e.helfer2===h||e.helfer3===h||e.helfer4===h; }).length;
+    return '<tr><td>'+h+'</td><td><span class="badge badge-gruen">'+anz+'</span></td><td><button class="btn btn-rot btn-klein" onclick="loescheMitglied(\'helfer\','+i+')">&#128465;</button></td></tr>';
+  }).join('') : '<tr><td colspan="3" style="text-align:center;color:var(--grau-mitte);padding:16px">Noch keine Helfer eingetragen</td></tr>';
+
+  document.getElementById('auftraggeber-tbody').innerHTML = D.auftraggeber.length ? D.auftraggeber.map(function(a){
+    var anschrift = [a.strasse, a.ort].filter(Boolean).join(', ') || (a.adresse||'&#8212;');
+    var vmBadge = a.vereinsmitglied==='ja'
+      ? '<span class="badge badge-vm">Mitglied</span>'
+      : '<span style="color:var(--grau-mitte);font-size:12px">&#8212;</span>';
+    return '<tr>'+
+      '<td style="font-weight:600">'+a.name+'</td>'+
+      '<td>'+vmBadge+'</td>'+
+      '<td>'+(a.tel||'&#8212;')+'</td>'+
+      '<td>'+(a.email||'&#8212;')+'</td>'+
+      '<td style="font-size:12px">'+anschrift+'</td>'+
+      '<td style="white-space:nowrap">'+
+        '<button class="btn btn-grau btn-klein" onclick="oeffneAgEdit('+a.id+')" title="Bearbeiten">&#9998;</button> '+
+        '<button class="btn btn-rot btn-klein" onclick="loescheAuftraggeber('+a.id+')" title="Loeschen">&#128465;</button>'+
+      '</td></tr>';
+  }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--grau-mitte);padding:16px">Noch keine Auftraggeber eingetragen</td></tr>';
+}
+
+function loescheMitglied(typ, idx) {
+  var liste = typ==='pilot' ? D.piloten : D.helfer;
+  var name = liste[idx];
+  if (!name || !confirm(name+' wirklich entfernen?')) return;
+  liste.splice(idx, 1);
+  speichern(); rendereMitglieder();
+}
+function loescheAuftraggeber(id) {
+  if (!confirm('Auftraggeber wirklich loeschen?')) return;
+  D.auftraggeber=D.auftraggeber.filter(function(a){ return a.id!==id; });
+  speichern(); rendereMitglieder(); aktualisiereRechnungsAG();
+}
+
+function oeffneAgEdit(id) {
+  var a = D.auftraggeber.find(function(x){ return x.id===id; });
+  if (!a) return;
+  document.getElementById('edit-ag-id').value = id;
+  document.getElementById('edit-ag-name').value = a.name || '';
+  document.getElementById('edit-ag-strasse').value = a.strasse || '';
+  document.getElementById('edit-ag-ort').value = a.ort || '';
+  document.getElementById('edit-ag-tel').value = a.tel || '';
+  document.getElementById('edit-ag-email').value = a.email || '';
+  agVmToggle('edit', a.vereinsmitglied || 'nein');
+  document.getElementById('meldung-ag-edit').style.display = 'none';
+  document.getElementById('ag-edit-overlay').style.display = 'flex';
+  setTimeout(function(){ document.getElementById('edit-ag-name').focus(); }, 80);
+}
+
+function speichereAgEdit() {
+  var id = parseInt(document.getElementById('edit-ag-id').value);
+  var name = document.getElementById('edit-ag-name').value.trim();
+  if (!name) { zeigMeldung('ag-edit','Bitte einen Namen eingeben!','fehler'); return; }
+  var a = D.auftraggeber.find(function(x){ return x.id===id; });
+  if (!a) return;
+  var alterName = a.name;
+  a.name = name;
+  a.strasse = document.getElementById('edit-ag-strasse').value.trim();
+  a.ort = document.getElementById('edit-ag-ort').value.trim();
+  a.tel = document.getElementById('edit-ag-tel').value.trim();
+  a.email = document.getElementById('edit-ag-email').value.trim();
+  var vmEl = document.querySelector('input[name="edit-ag-vm"]:checked');
+  a.vereinsmitglied = vmEl ? vmEl.value : 'nein';
+  // Einsaetze mit altem Namen aktualisieren
+  if (alterName !== name) {
+    D.einsaetze.forEach(function(e){ if(e.auftraggeber===alterName) e.auftraggeber=name; });
+  }
+  speichern();
+  rendereMitglieder();
+  aktualisiereRechnungsAG();
+  rendereTabelle();
+  schliesseAgEdit();
+}
+
+function schliesseAgEdit() {
+  document.getElementById('ag-edit-overlay').style.display = 'none';
+}
+
+// ===== AUSWERTUNG =====
+function aktualisiereAuswertungsAG() {
+  var sel = document.getElementById('aus-auftraggeber');
+  if (!sel) return;
+  var ak = sel.value;
+  sel.innerHTML = '<option value="">Alle Auftraggeber</option>' +
+    D.auftraggeber.map(function(a){ return '<option value="'+a.name+'">'+a.name+'</option>'; }).join('');
+  if (ak) sel.value = ak;
+}
+
+function rendereAuswertung() {
+  var jahr = document.getElementById('aus-jahr').value;
+  var monat = document.getElementById('aus-monat').value;
+  var agFilter = document.getElementById('aus-auftraggeber') ? document.getElementById('aus-auftraggeber').value : '';
+
+  var filt = D.einsaetze.filter(function(e){
+    var j = e.datum?e.datum.split('-')[0]:'', m = e.datum?parseInt(e.datum.split('-')[1]):'';
+    if (jahr && j !== jahr) return false;
+    if (monat && String(m) !== monat) return false;
+    if (agFilter && e.auftraggeber !== agFilter) return false;
+    return true;
+  });
+  var gesKitze=filt.reduce(function(s,e){ return s+(e.kitze||0); },0);
+  var gesFlug=filt.reduce(function(s,e){ return s+(e.flugzeit||0); },0);
+  var gesKosten=filt.reduce(function(s,e){ return s+berechneKosten(e).gesamt; },0);
+
+  var pilStat={};
+  filt.forEach(function(e){
+    if(!pilStat[e.pilot]) pilStat[e.pilot]={einsaetze:0,flugzeit:0,kitze:0,kosten:0};
+    pilStat[e.pilot].einsaetze++; pilStat[e.pilot].flugzeit+=(e.flugzeit||0);
+    pilStat[e.pilot].kitze+=(e.kitze||0); pilStat[e.pilot].kosten+=berechneKosten(e).gesamt;
+  });
+
+  var revStat={};
+  filt.forEach(function(e){
+    var key=e.revier||e.einsatzort||e.jagdrevier||'Unbekannt';
+    if(!revStat[key]) revStat[key]={einsaetze:0,kitze:0};
+    revStat[key].einsaetze++; revStat[key].kitze+=(e.kitze||0);
+  });
+
+  var agFilter = document.getElementById('aus-auftraggeber') ? document.getElementById('aus-auftraggeber').value : '';
+  var titel = 'Auswertung' + (agFilter?' – '+agFilter:'') + (jahr?' '+jahr:'') + (monat?' / Monat '+monat:'');
+  var h='<div class="karte"><h2>&#128202; '+titel+'</h2>'+
+    '<div class="stats-raster">'+
+    '<div class="stat-karte"><div class="zahl">'+filt.length+'</div><div class="bezeichnung">Einsaetze</div></div>'+
+    '<div class="stat-karte"><div class="zahl">'+gesKitze+'</div><div class="bezeichnung">Kitze gerettet</div></div>'+
+    '<div class="stat-karte"><div class="zahl">'+gesFlug+'</div><div class="bezeichnung">Flugminuten</div></div>'+
+    '<div class="stat-karte"><div class="zahl">'+fmtEuro(gesKosten)+'</div><div class="bezeichnung">Gesamtumsatz</div></div>'+
+    '</div></div>';
+
+  if (Object.keys(pilStat).length) {
+    h+='<div class="karte"><h2>&#128641; Pilotenstatistik</h2><div class="tabellen-wrapper"><table>'+
+    '<thead><tr><th>Pilot</th><th>Einsaetze</th><th>Flugzeit (min)</th><th>Kitze</th><th>Umsatz</th></tr></thead><tbody>'+
+    Object.entries(pilStat).sort(function(a,b){ return b[1].einsaetze-a[1].einsaetze; }).map(function(kv){
+      return '<tr><td>'+kv[0]+'</td><td>'+kv[1].einsaetze+'</td><td>'+kv[1].flugzeit+'</td><td>'+kv[1].kitze+'</td><td>'+fmtEuro(kv[1].kosten)+'</td></tr>';
+    }).join('')+'</tbody></table></div></div>';
+  }
+
+  if (Object.keys(revStat).length) {
+    h+='<div class="karte"><h2>&#128205; Revierstatistik</h2><div class="tabellen-wrapper"><table>'+
+    '<thead><tr><th>Jagdrevier / Einsatzort</th><th>Einsaetze</th><th>Kitze</th></tr></thead><tbody>'+
+    Object.entries(revStat).sort(function(a,b){ return b[1].einsaetze-a[1].einsaetze; }).map(function(kv){
+      return '<tr><td>'+kv[0]+'</td><td>'+kv[1].einsaetze+'</td><td>'+kv[1].kitze+'</td></tr>';
+    }).join('')+'</tbody></table></div></div>';
+  }
+
+  if (!filt.length) h='<div class="karte"><p style="color:var(--grau-mitte);text-align:center;padding:24px">Noch keine Daten fuer diesen Zeitraum vorhanden.</p></div>';
+  document.getElementById('auswertung-inhalt').innerHTML=h;
+}
+
+function exportiereCSV() {
+  var jahr=document.getElementById('aus-jahr').value||'gesamt', monat=document.getElementById('aus-monat').value||'alle';
+  var filt=D.einsaetze.filter(function(e){
+    var j=e.datum?e.datum.split('-')[0]:'', m=e.datum?parseInt(e.datum.split('-')[1]):'';
+    return (!document.getElementById('aus-jahr').value||j===document.getElementById('aus-jahr').value)&&
+           (!document.getElementById('aus-monat').value||String(m)===document.getElementById('aus-monat').value);
+  }).sort(function(a,b){ return a.datum.localeCompare(b.datum); });
+
+  var csv='Datum;Revier/Einsatzort;Auftraggeber;Pilot;Helfer 1;Helfer 2;Helfer 3;Helfer 4;Flugzeit (min);Kitze;Vereinsmitglied;Satz EUR/Min;Flugkosten EUR;Anfahrtspauschale;Fahrtkosten EUR;Gesamtkosten EUR;Bemerkung\n';
+  csv+=filt.map(function(e){
+    var k=berechneKosten(e);
+    var rev=e.revier||e.einsatzort||e.jagdrevier||'';
+    return [fmtDatum(e.datum),rev,e.auftraggeber,e.pilot,
+      e.helfer1||'',e.helfer2||'',e.helfer3||'',e.helfer4||'',
+      e.flugzeit,e.kitze,e.vereinsmitglied==='ja'?'Ja':'Nein',
+      k.satz.toFixed(2),k.flugkosten.toFixed(2),
+      e.anfahrt==='ja'?'Ja':'Nein',k.fahrtkosten.toFixed(2),k.gesamt.toFixed(2),e.bemerkung||''].join(';');
+  }).join('\n');
+
+  var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url;
+  a.download='Kitzrettung_Auswertung_'+jahr+'_'+monat+'.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ===== RECHNUNG =====
+function aktualisiereRechnungsAG() {
+  var sel=document.getElementById('rechnung-ag'); if(!sel) return;
+  var ak=sel.value;
+  sel.innerHTML='<option value="">-- Auftraggeber waehlen --</option>'+
+    D.auftraggeber.map(function(a){ return '<option value="'+a.id+'">'+a.name+'</option>'; }).join('');
+  if (ak) sel.value=ak;
+}
+
+function rendereRechnung() {
+  var agId=parseInt(document.getElementById('rechnung-ag').value);
+  var ag=D.auftraggeber.find(function(a){ return a.id===agId; });
+  if (!ag) { document.getElementById('rechnung-vorschau').innerHTML=''; return; }
+  var jahr=document.getElementById('rechnung-jahr').value;
+  var monat=document.getElementById('rechnung-monat').value;
+  var rNr=document.getElementById('rechnung-nummer').value||'XXXX-XXX';
+
+  var einsaetze=D.einsaetze.filter(function(e){
+    if (e.auftraggeber!==ag.name) return false;
+    var j=e.datum?e.datum.split('-')[0]:'', m=e.datum?parseInt(e.datum.split('-')[1]):'';
+    return (!jahr||j===jahr)&&(!monat||String(m)===monat);
+  }).sort(function(a,b){ return a.datum.localeCompare(b.datum); });
+
+  var gesamt=0, gesFlug=0, gesKitze=0;
+  var zeilen=einsaetze.map(function(e){
+    var k=berechneKosten(e); gesamt+=k.gesamt; gesFlug+=(e.flugzeit||0); gesKitze+=(e.kitze||0);
+    var rev = e.revier || e.einsatzort || e.jagdrevier || '';
+    return '<tr>'+
+      '<td>'+fmtDatum(e.datum)+'</td>'+
+      '<td>'+rev+'</td>'+
+      '<td>'+e.flugzeit+' min</td>'+
+      '<td>'+(e.vereinsmitglied==='ja'?'Ja':'Nein')+'</td>'+
+      '<td style="text-align:right">'+k.satz.toFixed(2)+' \u20ac</td>'+
+      '<td style="text-align:right">'+fmtEuro(k.flugkosten)+'</td>'+
+      '<td style="text-align:center">'+(e.anfahrt==='ja'?'Ja':'&#8212;')+'</td>'+
+      '<td style="text-align:right">'+(e.anfahrt==='ja'?fmtEuro(k.fahrtkosten):'&#8212;')+'</td>'+
+      '<td style="text-align:right;font-weight:800">'+fmtEuro(k.gesamt)+'</td>'+
+    '</tr>';
+  }).join('');
+
+  var logoSrc='data:image/png;base64,'+LOGO_BASE64;
+
+  var html='<div class="rechnung-preview">'+
+    '<div class="rechnung-kopf">'+
+      '<div class="rechnung-logo-bereich">'+
+        '<img class="rechnung-logo" src="'+logoSrc+'" alt="Logo">'+
+        '<div><div style="font-size:18px;font-weight:800;color:var(--gruen-dunkel)">Wendsche Kitzrettung</div>'+
+        '<div class="rechnung-von">im MTB Wendener Land e.V.<br>kontakt@wendsche-kitzrettung.de<br>wendsche-kitzrettung.de</div></div>'+
+      '</div>'+
+      '<div class="rechnung-datum">'+
+        '<div style="font-size:12px;color:var(--text-leicht)">Rechnungsdatum</div>'+
+        '<div style="font-weight:700">'+fmtDatum(heute())+'</div>'+
+        '<div style="margin-top:8px;font-size:12px;color:var(--text-leicht)">Rechnungsnummer</div>'+
+        '<div style="font-weight:700">'+rNr+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div style="margin-bottom:20px;padding:14px;background:var(--grau-blass);border-radius:8px">'+
+      '<div style="font-size:11px;font-weight:700;color:var(--text-leicht);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">Rechnungsempfaenger</div>'+
+      '<div style="font-weight:700;font-size:15px">'+ag.name+'</div>'+
+      (ag.strasse?'<div style="font-size:13px">'+ag.strasse+'</div>':'')+
+      (ag.ort?'<div style="font-size:13px">'+ag.ort+'</div>':'')+
+      (!ag.strasse&&!ag.ort&&ag.adresse?'<div style="white-space:pre-line;font-size:13px">'+ag.adresse+'</div>':'')+
+      (ag.email?'<div style="font-size:13px">'+ag.email+'</div>':'')+
+      (ag.tel?'<div style="font-size:13px">'+ag.tel+'</div>':'')+
+    '</div>'+
+    '<div style="margin-bottom:20px;padding:12px 14px;background:#fff8e8;border:1.5px solid #f5c87a;border-radius:8px;font-size:13px">'+
+      '&#9888;&#65039; <strong>Bitte bei Begleichen der Rechnung unbedingt als Verwendungszweck die Rechnungsnummer <span style="font-family:monospace;color:var(--amber-dunkel)">'+rNr+'</span> angeben.</strong>'+
+    '</div>'+
+    '<div style="margin-bottom:14px;font-size:13px">Wir berechnen Ihnen folgende Kitzrettungseinsaetze:</div>'+
+    (einsaetze.length===0
+      ? '<p style="color:var(--grau-mitte);font-style:italic;padding:20px;text-align:center">Keine Einsaetze fuer diesen Zeitraum gefunden.</p>'
+      : '<div class="tabellen-wrapper"><table class="rechnung-tabelle">'+
+        '<thead><tr>'+
+          '<th>Datum</th><th>Revier / Einsatzort</th><th>Flugzeit</th>'+
+          '<th>Mitglied</th><th style="text-align:right">Satz</th>'+
+          '<th style="text-align:right">Flugkosten</th>'+
+          '<th style="text-align:center">Anfahrt</th>'+
+          '<th style="text-align:right">Fahrtpauschale</th>'+
+          '<th style="text-align:right">Summe</th>'+
+        '</tr></thead>'+
+        '<tbody>'+zeilen+
+        '<tr class="gesamt">'+
+          '<td colspan="5" style="font-size:12px;color:var(--text-leicht)">Gesamt: '+einsaetze.length+' Einsaetze, '+gesFlug+' Flugminuten, '+gesKitze+' Kitze</td>'+
+          '<td colspan="3" style="text-align:right;font-weight:800;font-size:14px">Gesamtbetrag:</td>'+
+          '<td style="text-align:right;font-weight:800;font-size:16px;color:var(--gruen-dunkel)">'+fmtEuro(gesamt)+'</td>'+
+        '</tr>'+
+        '</tbody></table></div>'
+    )+
+    '<div class="rechnung-preishinweis">Preislogik: Nicht-Vereinsmitglied = '+D.preise.nvm.toFixed(2)+' \u20ac/Min &bull; Vereinsmitglied = '+D.preise.vm.toFixed(2)+' \u20ac/Min &bull; Anfahrtspauschale = '+D.preise.anfahrt.toFixed(2)+' \u20ac pauschal</div>'+
+    '<div style="margin-top:20px;padding:16px;background:var(--gruen-blass);border:1.5px solid var(--gruen-rand);border-radius:8px">'+
+      '<div style="font-size:11px;font-weight:700;color:var(--gruen-dunkel);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">&#128176; Zahlungsempf\u00e4nger</div>'+
+      '<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px">'+
+        '<span style="color:var(--text-leicht);font-weight:600">Empf\u00e4nger:</span><span style="font-weight:700">MTB Wendener Land e.V.</span>'+
+        '<span style="color:var(--text-leicht);font-weight:600">Bank:</span><span>Sparkasse Wenden</span>'+
+        '<span style="color:var(--text-leicht);font-weight:600">IBAN:</span><span style="font-family:monospace;font-weight:700;letter-spacing:0.06em">DE48 4625 0049 0002 0167 23</span>'+
+        '<span style="color:var(--text-leicht);font-weight:600">Verwendungszweck:</span><span style="font-weight:700;color:var(--amber-dunkel)">'+rNr+'</span>'+
+      '</div>'+
+    '</div>'+
+    '<div style="margin-top:14px;font-size:12px;color:var(--text-leicht)">Zahlbar innerhalb von 14 Tagen. Vielen Dank f\u00fcr Ihre Unterst\u00fctzung des Tierschutzes!</div>'+
+  '</div>';
+
+  document.getElementById('rechnung-vorschau').innerHTML=html;
+}
+
+// ===== DRUCKEN / PDF =====
+// (druckeRechnung ersetzt durch speichereUndDownloadePDF)
+
+function druckeAuswertung() {
+  var inhalt = document.getElementById('auswertung-inhalt');
+  if (!inhalt || !inhalt.innerHTML.trim()) {
+    alert('Keine Auswertungsdaten vorhanden.');
+    return;
+  }
+  var win = window.open('', '_blank', 'width=900,height=700');
+  win.document.write('<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8">'+
+    '<title>Auswertung – Wendsche Kitzrettung</title>'+
+    '<style>'+
+    'body{font-family:Arial,sans-serif;font-size:13px;color:#252523;margin:30px;line-height:1.6}'+
+    'h2{color:#27500A;font-size:16px;margin:20px 0 10px;border-bottom:2px solid #EAF3DE;padding-bottom:6px}'+
+    'table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12px}'+
+    'th{background:#27500A;color:white;padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase}'+
+    'td{padding:7px 10px;border-bottom:1px solid #eee}'+
+    'tr:nth-child(even) td{background:#f8faf4}'+
+    '.stats-raster{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}'+
+    '.stat-karte{background:#EAF3DE;border-radius:8px;padding:12px;text-align:center;border:1px solid #C0DD97}'+
+    '.zahl{font-size:24px;font-weight:800;color:#27500A}'+
+    '.bezeichnung{font-size:11px;color:#3B6D11;font-weight:600;text-transform:uppercase}'+
+    '.karte{margin-bottom:20px}'+
+    '</style></head><body>'+
+    '<h1 style="color:#27500A;font-size:20px;margin-bottom:20px">Wendsche Kitzrettung – Auswertung</h1>'+
+    inhalt.innerHTML+
+    '</body></html>');
+  win.document.close();
+  setTimeout(function(){ win.focus(); win.print(); }, 400);
+}
+function ladeEinstellungsFelder() {
+  var el = document.getElementById('preis-nvm'); if(el) el.value = D.preise.nvm || '';
+  el = document.getElementById('preis-vm'); if(el) el.value = D.preise.vm || '';
+  el = document.getElementById('preis-anfahrt'); if(el) el.value = D.preise.anfahrt || '';
+  // Aktuelle Passwoerter anzeigen
+  var pwE = document.getElementById('anzeige-pw-erfassung');
+  var pwA = document.getElementById('anzeige-pw-auswertung');
+  var pwI = document.getElementById('anzeige-pw-einstellungen');
+  if (pwE) pwE.textContent = D.pw.erfassung || 'Kitz2026';
+  if (pwA) pwA.textContent = D.pw.auswertung || 'Kitz2026';
+  if (pwI) pwI.textContent = D.pw.einstellungen || 'Kitz2026';
+}
+
+// aenderePW wird durch oeffneSicherheitsfrage + pruefeSicherheitsfrage ersetzt
+
+function speicherePreise() {
+  D.preise.nvm=parseFloat(document.getElementById('preis-nvm').value)||1.00;
+  D.preise.vm=parseFloat(document.getElementById('preis-vm').value)||0.50;
+  D.preise.anfahrt=parseFloat(document.getElementById('preis-anfahrt').value)||20.00;
+  speichern();
+  zeigMeldung('preise','Preise gespeichert!','erfolg');
+  rendereTabelle();
+}
+
+// ===== BACKUP =====
+function exportiereBackup() {
+  var blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url;
+  a.download='Kitzrettung_Backup_'+heute()+'.json'; a.click(); URL.revokeObjectURL(url);
+}
+function importiereBackup(event) {
+  var file=event.target.files[0]; if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try {
+      if (!confirm('Alle aktuellen Daten werden ersetzt. Fortfahren?')) return;
+      var imp=JSON.parse(e.target.result);
+      Object.assign(D,imp); speichern(); laden();
+      zeigMeldung('einstellungen','Backup wiederhergestellt!','erfolg');
+    } catch(err) { zeigMeldung('einstellungen','Fehler beim Lesen!','fehler'); }
+  };
+  reader.readAsText(file);
+}
+
+// ===== HILFSFUNKTIONEN =====
+function zeigMeldung(bereich, text, typ) {
+  var el=document.getElementById('meldung-'+bereich); if(!el) return;
+  el.textContent=text; el.className='meldung '+typ; el.style.display='block';
+  setTimeout(function(){ el.style.display='none'; },3500);
+}
+
+// ===== AUFTRAGGEBER VEREINSMITGLIED TOGGLE =====
+function agVmToggle(prefix, wert) {
+  var jaLbl = document.getElementById('lbl-'+prefix+'-ag-vm-ja');
+  var neinLbl = document.getElementById('lbl-'+prefix+'-ag-vm-nein');
+  var jaInp = document.querySelector('input[name="'+prefix+'-ag-vm"][value="ja"]');
+  var neinInp = document.querySelector('input[name="'+prefix+'-ag-vm"][value="nein"]');
+  if (!jaLbl) return;
+  if (wert === 'ja') {
+    if (jaInp) jaInp.checked = true;
+    jaLbl.className = 'toggle-option aktiv-vm';
+    neinLbl.className = 'toggle-option';
+  } else {
+    if (neinInp) neinInp.checked = true;
+    jaLbl.className = 'toggle-option';
+    neinLbl.className = 'toggle-option aktiv-nein';
+  }
+}
+
+// ===== RECHNUNGSNUMMER =====
+function generiereRechnungsNr() {
+  var jahr = new Date().getFullYear();
+  return jahr + '-' + String(D.naechsteNr || 1).padStart(3,'0');
+}
+function aktualisiereRechnungsNrAnzeige() {
+  var el = document.getElementById('rechnung-nummer');
+  if (el) el.value = generiereRechnungsNr();
+}
+
+// ===== RECHNUNG PDF SPEICHERN =====
+function baueRechnungsHTML(vorschauHTML) {
+  return '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8">'+
+    '<style>body{font-family:Arial,sans-serif;font-size:12px;color:#252523;margin:24px;line-height:1.6}'+
+    'table{width:100%;border-collapse:collapse;margin:10px 0;font-size:11px}'+
+    'th{background:#27500A;color:white;padding:7px 9px;text-align:left;font-size:10px;text-transform:uppercase}'+
+    'td{padding:6px 9px;border-bottom:1px solid #eee}'+
+    'tr:nth-child(even) td{background:#f8faf4}'+
+    '.gesamt td{font-weight:bold;background:#EAF3DE!important}'+
+    'img{max-height:55px}'+
+    '.rechnung-kopf{display:flex;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;align-items:flex-start}'+
+    '.rechnung-logo-bereich{display:flex;align-items:center;gap:8px}'+
+    '.rechnung-von{color:#777;font-size:11px}'+
+    '.rechnung-datum{text-align:right;font-size:12px}'+
+    '.rechnung-preishinweis{font-size:11px;color:#777;margin-top:12px;padding:8px;background:#f2f0ea;border-radius:6px}'+
+    '</style></head><body>'+vorschauHTML+'</body></html>';
+}
+
+function speichereUndDownloadePDF() {
+  var agId = parseInt(document.getElementById('rechnung-ag').value);
+  var ag = D.auftraggeber.find(function(a){ return a.id===agId; });
+  if (!ag) { alert('Bitte zuerst einen Auftraggeber auswaehlen.'); return; }
+  var vorschau = document.getElementById('rechnung-vorschau');
+  if (!vorschau || !vorschau.innerHTML.trim()) { alert('Keine Rechnungsdaten vorhanden.'); return; }
+
+  var rNr = generiereRechnungsNr();
+  var gesamt = 0;
+  D.einsaetze.filter(function(e){ return e.auftraggeber===ag.name; })
+    .forEach(function(e){ gesamt += berechneKosten(e).gesamt; });
+
+  if (!D.rechnungen) D.rechnungen = [];
+  D.rechnungen.push({ id:Date.now(), nr:rNr, datum:heute(), auftraggeber:ag.name, gesamt:gesamt, htmlSnapshot:vorschau.innerHTML });
+  D.naechsteNr = (D.naechsteNr || 1) + 1;
+  speichern();
+  rendereGespeicherteRechnungen();
+  aktualisiereRechnungsNrAnzeige();
+
+  var dateiname = ag.name.replace(/[^a-zA-Z0-9\u00C0-\u017E]/g,'_') + '_' + rNr;
+  var win = window.open('', '_blank');
+  if (!win) { alert('Bitte Popups fuer diese Seite erlauben.'); return; }
+  win.document.write(baueRechnungsHTML(vorschau.innerHTML).replace('</head>', '<title>'+dateiname+'</title></head>').replace('<body>', '<body onload="window.print()">'));
+  win.document.close();
+  zeigMeldung('rechnung-meldung','Rechnung '+rNr+' gespeichert!','erfolg');
+}
+
+function rendereGespeicherteRechnungen() {
+  var tbody = document.getElementById('rechnungen-tbody');
+  if (!tbody) return;
+  if (!D.rechnungen || !D.rechnungen.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--grau-mitte);padding:16px">Noch keine Rechnungen gespeichert</td></tr>';
+    return;
+  }
+  tbody.innerHTML = D.rechnungen.slice().reverse().map(function(r){
+    return '<tr>'+
+      '<td style="font-family:monospace;font-weight:700">'+r.nr+'</td>'+
+      '<td>'+fmtDatum(r.datum)+'</td>'+
+      '<td>'+r.auftraggeber+'</td>'+
+      '<td style="font-weight:700">'+fmtEuro(r.gesamt)+'</td>'+
+      '<td style="white-space:nowrap">'+
+        '<button class="btn btn-grau btn-klein" onclick="oeffneGespeicherteRechnung('+r.id+')" title="Anzeigen">&#128196;</button> '+
+        '<button class="btn btn-rot btn-klein" onclick="loescheRechnung('+r.id+')" title="Loeschen">&#128465;</button>'+
+      '</td></tr>';
+  }).join('');
+}
+
+function oeffneGespeicherteRechnung(id) {
+  var r = D.rechnungen.find(function(x){ return x.id===id; });
+  if (!r) return;
+  var dateiname = r.auftraggeber.replace(/[^a-zA-Z0-9\u00C0-\u017E]/g,'_')+'_'+r.nr;
+  var win = window.open('', '_blank');
+  if (!win) { alert('Bitte Popups erlauben.'); return; }
+  var html = baueRechnungsHTML(r.htmlSnapshot).replace('</head>','<title>'+dateiname+'</title></head>');
+  html = html.replace('</body>','<div style="margin-top:20px;text-align:center"><button onclick="window.print()" style="padding:10px 24px;background:#27500A;color:white;border:none;border-radius:8px;font-size:14px;cursor:pointer">&#128438; Drucken / PDF</button></div></body>');
+  win.document.write(html);
+  win.document.close();
+}
+
+function loescheRechnung(id) {
+  if (!confirm('Rechnung wirklich loeschen?')) return;
+  D.rechnungen = D.rechnungen.filter(function(r){ return r.id!==id; });
+  speichern(); rendereGespeicherteRechnungen();
+}
+
+// ===== CSV PRO AUFTRAGGEBER =====
+function exportiereRechnungCSV() {
+  var agId = parseInt(document.getElementById('rechnung-ag').value);
+  var ag = D.auftraggeber.find(function(a){ return a.id===agId; });
+  if (!ag) { alert('Bitte zuerst einen Auftraggeber auswaehlen.'); return; }
+  var jahr = document.getElementById('rechnung-jahr').value;
+  var monat = document.getElementById('rechnung-monat').value;
+  var rNr = document.getElementById('rechnung-nummer').value || generiereRechnungsNr();
+  var einsaetze = D.einsaetze.filter(function(e){
+    if (e.auftraggeber!==ag.name) return false;
+    var j=e.datum?e.datum.split('-')[0]:'', m=e.datum?parseInt(e.datum.split('-')[1]):'';
+    return (!jahr||j===jahr)&&(!monat||String(m)===monat);
+  }).sort(function(a,b){ return a.datum.localeCompare(b.datum); });
+  if (!einsaetze.length) { alert('Keine Einsaetze fuer diesen Auftraggeber im gewaehlten Zeitraum.'); return; }
+  var gesamt = 0;
+  var csv = 'Rechnungsnummer;'+rNr+'\nAuftraggeber;'+ag.name+'\nDatum Rechnung;'+fmtDatum(heute())+'\n\n';
+  csv += 'Datum;Revier/Einsatzort;Flugzeit (min);Vereinsmitglied;Satz EUR/Min;Flugkosten EUR;Anfahrtspauschale;Fahrtkosten EUR;Summe EUR\n';
+  einsaetze.forEach(function(e){
+    var k=berechneKosten(e); gesamt+=k.gesamt;
+    var rev=e.revier||e.einsatzort||e.jagdrevier||'';
+    csv+=[fmtDatum(e.datum),rev,e.flugzeit,e.vereinsmitglied==='ja'?'Ja':'Nein',
+      k.satz.toFixed(2),k.flugkosten.toFixed(2),e.anfahrt==='ja'?'Ja':'Nein',
+      k.fahrtkosten.toFixed(2),k.gesamt.toFixed(2)].join(';')+'\n';
+  });
+  csv+='\nGesamtbetrag;'+gesamt.toFixed(2)+'\nZahlungsempfaenger;MTB Wendener Land e.V.\nBank;Sparkasse Wenden\nIBAN;DE48 4625 0049 0002 0167 23\nVerwendungszweck;'+rNr+'\n';
+  var fn=ag.name.replace(/[^a-zA-Z0-9]/g,'_')+'_'+rNr+'.csv';
+  var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download=fn; a.click(); URL.revokeObjectURL(url);
+}
+
+// ===== REVIERE VERWALTEN =====
+function addRevier() {
+  var inp = document.getElementById('neu-revier');
+  var name = inp.value.trim();
+  if (!name) { zeigMeldung('revier','Bitte einen Namen eingeben!','fehler'); return; }
+  if (!D.reviere) D.reviere=[];
+  if (D.reviere.includes(name)) { zeigMeldung('revier','Bereits vorhanden.','fehler'); return; }
+  D.reviere.push(name); speichern(); rendereReviere(); inp.value='';
+  zeigMeldung('revier',name+' hinzugefuegt!','erfolg');
+}
+
+function rendereReviere() {
+  var tbody=document.getElementById('reviere-tbody'); if(!tbody) return;
+  if (!D.reviere||!D.reviere.length) {
+    tbody.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--grau-mitte);padding:16px">Noch keine Reviere eingetragen</td></tr>'; return;
+  }
+  tbody.innerHTML=D.reviere.map(function(r,i){
+    var anz=D.einsaetze.filter(function(e){ return (e.revier||e.einsatzort||e.jagdrevier||'')===r; }).length;
+    return '<tr><td>'+r+'</td><td><span class="badge badge-gruen">'+anz+'</span></td>'+
+      '<td style="white-space:nowrap">'+
+      '<button class="btn btn-grau btn-klein" onclick="bearbeiteRevier('+i+')">&#9998;</button> '+
+      '<button class="btn btn-rot btn-klein" onclick="loescheRevier('+i+')">&#128465;</button>'+
+      '</td></tr>';
+  }).join('');
+}
+
+function bearbeiteRevier(idx) {
+  var alt=D.reviere[idx];
+  var neu=prompt('Neuer Name fuer "'+alt+'":', alt);
+  if (!neu||neu.trim()===alt) return;
+  neu=neu.trim();
+  D.reviere[idx]=neu;
+  D.einsaetze.forEach(function(e){ if((e.revier||e.einsatzort||e.jagdrevier||'')===alt) e.revier=neu; });
+  speichern(); rendereReviere(); rendereTabelle();
+}
+
+function loescheRevier(idx) {
+  if (!confirm('"'+D.reviere[idx]+'" wirklich aus der Liste entfernen?')) return;
+  D.reviere.splice(idx,1); speichern(); rendereReviere();
+}
+
+// ===== START =====
+window.addEventListener('load', function() {
+  laden();
+  toggleSetzen('vm','nein');
+  toggleSetzen('anfahrt','nein');
+  document.getElementById('f-datum').value = heute();
+  // Startet auf Einsatzerfassung – sichtbar ohne Passwort
+  // Passwort wird erst beim Speichern abgefragt
+  wechsleSeiteDirekt('erfassung', document.getElementById('nav-erfassung'));
+});
+</script>
+</body>
+</html>
